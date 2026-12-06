@@ -1,107 +1,157 @@
-import './style.css';
-
 const form = document.querySelector('#registration-form');
 const status = document.querySelector('#form-status');
-const inputs = {
-  birthDate: document.querySelector('#birth-date'),
-  cpf: document.querySelector('#cpf'),
-  email: document.querySelector('#email'),
-  phone: document.querySelector('#phone'),
-};
+const cancelButton = document.querySelector('#cancel-button');
 
 const onlyDigits = (value) => value.replace(/\D/g, '');
 
+/* ---------- Regras de validação (conforme o desafio) ---------- */
+
+// Telefone: DDD + número (10 ou 11 números no total). Não pode ter letras.
+function validatePhone(value) {
+  if (/[a-zA-ZÀ-ÿ]/.test(value)) return false;
+  const digits = onlyDigits(value);
+  if (digits.length !== 10 && digits.length !== 11) return false;
+  return Number(digits.slice(0, 2)) >= 11; // DDD não começa com 0 e não existe DDD 10
+}
+
+// E-mail: formato nome@dominio.com
+function validateEmail(value) {
+  return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(value.trim());
+}
+
+// CPF: 11 números e dígitos verificadores corretos
 function validateCPF(value) {
   const cpf = onlyDigits(value);
-  if (cpf.length !== 11 || /^([0-9])\1{10}$/.test(cpf)) return false;
-  const digitAt = (length) => {
+  if (cpf.length !== 11 || /^(\d)\1{10}$/.test(cpf)) return false;
+  const checkDigit = (length) => {
     let sum = 0;
     for (let i = 0; i < length; i += 1) sum += Number(cpf[i]) * (length + 1 - i);
     const remainder = (sum * 10) % 11;
     return remainder === 10 ? 0 : remainder;
   };
-  return digitAt(9) === Number(cpf[9]) && digitAt(10) === Number(cpf[10]);
+  return checkDigit(9) === Number(cpf[9]) && checkDigit(10) === Number(cpf[10]);
 }
 
+// Data de nascimento: data que existe (31/02 não existe) e que não está no futuro
 function validateBirthDate(value) {
   const match = value.trim().match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
   if (!match) return false;
-  const [, dayText, monthText, yearText] = match;
-  const day = Number(dayText);
-  const month = Number(monthText);
-  const year = Number(yearText);
+  const day = Number(match[1]);
+  const month = Number(match[2]);
+  const year = Number(match[3]);
   const date = new Date(year, month - 1, day);
-  const isRealDate = date.getFullYear() === year && date.getMonth() === month - 1 && date.getDate() === day;
-  return isRealDate && date <= new Date();
+  const exists =
+    date.getFullYear() === year && date.getMonth() === month - 1 && date.getDate() === day;
+  return exists && date <= new Date();
 }
 
-function validateEmail(value) {
-  return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(value.trim());
-}
+/* ---------- Campos validados ---------- */
 
-function validatePhone(value) {
-  const digits = onlyDigits(value);
-  if (digits.length !== 10 && digits.length !== 11) return false;
-  const areaCode = Number(digits.slice(0, 2));
-  return areaCode >= 11 && areaCode <= 99;
-}
-
-const validators = {
-  birthDate: { test: validateBirthDate, message: 'Informe uma data válida no formato DD/MM/AAAA.' },
-  cpf: { test: validateCPF, message: 'Insira um CPF válido.' },
-  email: { test: validateEmail, message: 'Insira um e-mail válido.' },
-  phone: { test: validatePhone, message: 'Insira um telefone válido com DDD.' },
+const fields = {
+  birthDate: {
+    element: document.querySelector('#birth-date'),
+    error: document.querySelector('#birth-date-error'),
+    test: validateBirthDate,
+    message: 'Informe uma data válida, que não esteja no futuro (DD/MM/AAAA).',
+  },
+  cpf: {
+    element: document.querySelector('#cpf'),
+    error: document.querySelector('#cpf-error'),
+    test: validateCPF,
+    message: 'Insira um CPF válido.',
+  },
+  email: {
+    element: document.querySelector('#email'),
+    error: document.querySelector('#email-error'),
+    test: validateEmail,
+    message: 'Insira um e-mail válido.',
+  },
+  phone: {
+    element: document.querySelector('#phone'),
+    error: document.querySelector('#phone-error'),
+    test: validatePhone,
+    message: 'Insira um número de telefone válido.',
+  },
 };
 
-function setFieldState(name, shouldValidate = true) {
-  const input = inputs[name];
-  const error = document.querySelector(`#${name === 'birthDate' ? 'birth-date' : name}-error`);
-  const validator = validators[name];
-  const value = input.value.trim();
-  const valid = !shouldValidate || (value.length > 0 && validator.test(value));
-  input.setAttribute('aria-invalid', String(!valid));
-  error.textContent = valid ? '' : (value.length === 0 ? 'Este campo é obrigatório.' : validator.message);
+const REQUIRED_MESSAGE = 'Este campo é obrigatório.';
+
+function validateField(name) {
+  const { element, error, test, message } = fields[name];
+  const value = element.value.trim();
+  const isEmpty = value.length === 0;
+  const valid = !isEmpty && test(value);
+
+  element.setAttribute('aria-invalid', String(!valid));
+  error.textContent = valid ? '' : isEmpty ? REQUIRED_MESSAGE : message;
   return valid;
 }
 
-Object.entries(inputs).forEach(([name, input]) => {
-  input.addEventListener('blur', () => setFieldState(name));
-  input.addEventListener('input', () => {
-    if (input.getAttribute('aria-invalid') === 'true') setFieldState(name);
+function setStatus(message, isError = false) {
+  status.textContent = message;
+  status.classList.toggle('is-error', isError);
+}
+
+Object.entries(fields).forEach(([name, { element }]) => {
+  element.addEventListener('blur', () => validateField(name));
+  element.addEventListener('input', () => {
+    if (element.getAttribute('aria-invalid') === 'true') validateField(name);
   });
 });
 
-inputs.cpf.addEventListener('input', () => {
-  const digits = onlyDigits(inputs.cpf.value).slice(0, 11);
-  inputs.cpf.value = digits.replace(/(\d{3})(\d)/, '$1.$2').replace(/(\d{3})(\d)/, '$1.$2').replace(/(\d{3})(\d{1,2})$/, '$1-$2');
+/* ---------- Máscaras ---------- */
+
+fields.cpf.element.addEventListener('input', (event) => {
+  const digits = onlyDigits(event.target.value).slice(0, 11);
+  event.target.value = digits
+    .replace(/(\d{3})(\d)/, '$1.$2')
+    .replace(/(\d{3})(\d)/, '$1.$2')
+    .replace(/(\d{3})(\d{1,2})$/, '$1-$2');
 });
 
-inputs.phone.addEventListener('input', () => {
-  const digits = onlyDigits(inputs.phone.value).slice(0, 11);
-  if (digits.length < 3) {
-    inputs.phone.value = digits.length ? `(${digits}` : '';
-    return;
-  }
+fields.birthDate.element.addEventListener('input', (event) => {
+  const digits = onlyDigits(event.target.value).slice(0, 8);
+  event.target.value = digits.replace(/(\d{2})(\d)/, '$1/$2').replace(/(\d{2})(\d)/, '$1/$2');
+});
+
+function formatPhone(digits) {
+  if (!digits) return '';
+  if (digits.length <= 2) return `(${digits}`;
   const area = digits.slice(0, 2);
-  const subscriber = digits.slice(2);
-  inputs.phone.value = `(${area}) ${subscriber.length > 8 ? subscriber.slice(0, 5) + '-' + subscriber.slice(5) : subscriber.length > 4 ? subscriber.slice(0, 4) + '-' + subscriber.slice(4) : subscriber}`;
+  const rest = digits.slice(2);
+  const split = rest.length > 8 ? 5 : 4;
+  return rest.length > split
+    ? `(${area}) ${rest.slice(0, split)}-${rest.slice(split)}`
+    : `(${area}) ${rest}`;
+}
+
+fields.phone.element.addEventListener('input', (event) => {
+  event.target.value = formatPhone(onlyDigits(event.target.value).slice(0, 11));
 });
 
-inputs.birthDate.addEventListener('input', () => {
-  const digits = onlyDigits(inputs.birthDate.value).slice(0, 8);
-  inputs.birthDate.value = digits.replace(/(\d{2})(\d)/, '$1/$2').replace(/(\d{2})(\d)/, '$1/$2');
-});
+/* ---------- Envio e cancelamento ---------- */
 
 form.addEventListener('submit', (event) => {
   event.preventDefault();
-  const results = Object.keys(inputs).map((name) => setFieldState(name));
-  const firstInvalid = Object.keys(inputs).find((name) => inputs[name].getAttribute('aria-invalid') === 'true');
-  if (firstInvalid) {
-    status.textContent = '';
-    inputs[firstInvalid].focus();
+
+  const names = Object.keys(fields);
+  const results = names.map((name) => validateField(name));
+  const firstInvalid = results.indexOf(false);
+
+  if (firstInvalid !== -1) {
+    setStatus('Corrija os campos destacados para continuar.', true);
+    fields[names[firstInvalid]].element.focus();
     return;
   }
-  if (results.every(Boolean)) {
-    status.textContent = 'Dados válidos. Esta demonstração não envia nem armazena suas informações.';
-  }
+
+  setStatus('Dados válidos. Esta demonstração não envia nem armazena suas informações.');
+});
+
+cancelButton.addEventListener('click', () => {
+  form.reset();
+  Object.values(fields).forEach(({ element, error }) => {
+    element.removeAttribute('aria-invalid');
+    error.textContent = '';
+  });
+  setStatus('');
 });
