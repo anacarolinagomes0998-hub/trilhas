@@ -3,15 +3,15 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#2439a0" />
+    <meta name="theme-color" content="#2135A6" />
     <meta name="description" content="Formulário de inscrição no Programa Trilhas." />
     <title>Formulário de inscrição | Programa Trilhas</title>
+    <link rel="stylesheet" href="./src/style.css" />
   </head>
   <body>
     <div class="page-shell">
       <main class="registration-panel">
         <header class="form-heading">
-          <p class="eyebrow">Programa Trilhas</p>
           <h1>Formulário de inscrição</h1>
           <p class="intro">Preencha os dados abaixo para fazer sua inscrição no Programa Trilhas.</p>
         </header>
@@ -28,66 +28,60 @@
             <div class="field">
               <label for="birth-date">Data de nascimento</label>
               <input id="birth-date" name="birthDate" type="text" inputmode="numeric" autocomplete="bday" placeholder="DD/MM/AAAA" maxlength="10" aria-describedby="birth-date-error" />
-              <span class="field-error" id="birth-date-error" aria-live="polite"></span>
+              <span class="field-error" id="birth-date-error"></span>
             </div>
 
             <div class="field">
               <label for="cpf">CPF</label>
               <input id="cpf" name="cpf" type="text" inputmode="numeric" autocomplete="off" placeholder="000.000.000-00" maxlength="14" aria-describedby="cpf-error" />
-              <span class="field-error" id="cpf-error" aria-live="polite"></span>
+              <span class="field-error" id="cpf-error"></span>
             </div>
 
             <div class="field">
               <label for="gender">Sexo</label>
               <select id="gender" name="gender">
                 <option value="" disabled selected>Selecione uma opção</option>
-                <option>Feminino</option>
-                <option>Masculino</option>
-                <option>Não binário</option>
-                <option>Prefiro não informar</option>
+                <option value="feminino">Feminino</option>
+                <option value="masculino">Masculino</option>
+                <option value="nao-binario">Não binário</option>
+                <option value="nao-informar">Prefiro não informar</option>
               </select>
-              <span class="select-chevron" aria-hidden="true"></span>
             </div>
 
             <div class="field">
               <label for="email">E-mail</label>
               <input id="email" name="email" type="email" inputmode="email" autocomplete="email" placeholder="voce@exemplo.com" aria-describedby="email-error" />
-              <span class="field-error" id="email-error" aria-live="polite"></span>
+              <span class="field-error" id="email-error"></span>
             </div>
 
             <div class="field">
               <label for="phone">Telefone</label>
               <input id="phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="(99) 99999-9999" maxlength="15" aria-describedby="phone-error" />
-              <span class="field-error" id="phone-error" aria-live="polite"></span>
+              <span class="field-error" id="phone-error"></span>
             </div>
           </fieldset>
 
-          <label class="consent">
-            <input type="checkbox" name="consent" />
-            <span>Declaro que li e concordo com os <a href="#termos">Termos e Condições</a> e com a <a href="#privacidade">Política de Privacidade</a>.</span>
-          </label>
+          <div class="consent-group">
+            <label class="consent">
+              <input id="consent" type="checkbox" name="consent" />
+              <span>Declaro que li e concordo com os <a href="#termos">Termos e Condições</a> e com a <a href="#privacidade">Política de Privacidade</a>.</span>
+            </label>
+          </div>
 
           <p id="form-status" class="form-status" role="status" aria-live="polite"></p>
 
           <div class="form-actions">
-            <button class="button button-secondary" type="button">Cancelar</button>
+            <button id="cancel-button" class="button button-secondary" type="button">Cancelar</button>
             <button class="button button-primary" type="submit">Fazer inscrição</button>
           </div>
         </form>
       </main>
 
       <aside class="visual-panel" aria-label="Programa Trilhas">
-        <div class="anonymous-badge"><span class="cursor-mark" aria-hidden="true">↖</span> Anônimo</div>
-        <img class="learning-illustration" src="/assets/learning.svg" alt="Ilustração de uma pessoa estudando com livros e materiais escolares" />
-        <div class="brand-lockup" aria-label="Trilhas, Governo do Maranhão">
-          <span class="brand-symbol" aria-hidden="true">↗</span>
-          <span class="brand-name">trilhas</span>
-          <span class="brand-divider"></span>
-          <span class="brand-state">GOVERNO<br /><strong>MARANHÃO</strong></span>
-        </div>
-        <p class="panel-note">Seu próximo passo começa aqui.</p>
+        <img class="learning-illustration" src="./public/assets/learning.svg" alt="Ilustração de uma pessoa estudando sobre uma pilha de livros, com mochila, controle de videogame e um lápis grande ao lado" />
+        <img class="brand-logo" src="./public/assets/brand.png" alt="Trilhas | Inova Maranhão" />
       </aside>
     </div>
-    <script type="module" src="/src/main.js"></script>
+    <script src="./src/main.js" defer></script>
   </body>
 </html>
