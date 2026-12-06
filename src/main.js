@@ -4,7 +4,7 @@ const cancelButton = document.querySelector('#cancel-button');
 
 const onlyDigits = (value) => value.replace(/\D/g, '');
 
-/* ---------- Regras de validação (conforme o desafio) ---------- */
+/* ---------- Regras de validação ---------- */
 
 // Telefone: DDD + número (10 ou 11 números no total). Não pode ter letras.
 function validatePhone(value) {
